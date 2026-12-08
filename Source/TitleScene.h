@@ -25,6 +25,16 @@ private:
 
 	bool IsMouseOnButton();		// カーソルがボタンの上にあるか(器具より優先するため)
 
+#ifdef _DEBUG
+	// -- デバッグ用 : Deleteキー長押しでセーブデータを削除 -- //
+	void UpdateDebugDeleteSave(float _deltaTime);
+	void DrawDebugDeleteSave() const;
+
+	float mfDebugDeleteHoldTime = 0.0f;		// Deleteキーを押し続けている時間
+	float mfDebugDeleteMessageTime = 0.0f;	// 「削除しました」を表示する残り時間
+	bool mbDebugDeleteLocked = false;		// 削除後、キーを離すまで再削除しない
+#endif
+
 private:
 	bool mbStartSelected = false;
 	bool mbPreviousMouseLeft = false;

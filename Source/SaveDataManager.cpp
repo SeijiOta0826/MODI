@@ -149,6 +149,18 @@ bool SaveDataManager::Save()
 	return !error;
 }
 
+bool SaveDataManager::DeleteAll()
+{
+	// -- メモリ上の記録を初期状態へ -- //
+	ItemRecord::GetInstance().ResetAll();
+	GameProgress::SetTutorialCleared(false);
+
+	// -- ファイル(save.txt・スクリーンショット)をフォルダごと削除 -- //
+	std::error_code error;
+	std::filesystem::remove_all(SAVE_DIR, error);
+	return !error;
+}
+
 bool SaveDataManager::SaveScreenshot(int _stage)
 {
 	if (_stage < 1 || _stage > GameConfig::STAGE_COUNT)

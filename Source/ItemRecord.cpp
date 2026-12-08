@@ -53,6 +53,12 @@ void ItemRecord::Restore(int _stage, bool _isCleared, const StageFlags& _obtaine
 	mRecords[_stage - 1] = _obtained;
 }
 
+void ItemRecord::ResetAll() {
+	for (auto& record : mRecords)
+		record.fill(false);
+	mCleared.fill(false);
+}
+
 bool ItemRecord::IsValidStage(int _stage) {
 	return 1 <= _stage && _stage <= GameConfig::STAGE_COUNT;
 }

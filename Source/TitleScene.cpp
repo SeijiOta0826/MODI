@@ -12,6 +12,7 @@
 #include "SoundManager.h"
 
 #include "GameProgress.h"	// IsTutorialCleared()
+#include "SaveDataManager.h"	// デバッグ用のセーブデータ削除
 
 #include "ScreenConfig.h"	// 背景画像の拡縮
 #include "KitchenToolCatalog.h"
@@ -27,6 +28,12 @@ namespace
 	constexpr int LAYER_BOOK_COVER = 2;		// 表紙の豆腐・ロゴ・文字
 	constexpr int LAYER_KITCHEN_TOOL = 10;	// 調理器具(10, 11, 12... と器具の数だけ使う)
 	constexpr int LAYER_BUTTON = 100;		// Start / Quit(器具より手前)
+
+#ifdef _DEBUG
+	// -- デバッグ用セーブデータ削除 -- //
+	constexpr float DEBUG_DELETE_HOLD_TIME = 2.0f;		// 削除までの長押し時間(秒)
+	constexpr float DEBUG_DELETE_MESSAGE_TIME = 2.0f;	// 「削除しました」の表示時間(秒)
+#endif
 
 	const std::string KITCHEN_TOOL_DIR = "Resource/UI/Title/kitchenTools/";
 
@@ -151,6 +158,10 @@ bool TitleScene::IsMouseOnButton()
 
 void TitleScene::Update(float _deltaTime)
 {
+#ifdef _DEBUG
+	UpdateDebugDeleteSave(_deltaTime);
+#endif
+
 	// -- 調理器具(ボタンの上では新しく掴まない / 押さない) -- //
 	mKitchenTools.Update(_deltaTime, !IsMouseOnButton());
 
@@ -187,7 +198,52 @@ void TitleScene::Update(float _deltaTime)
 void TitleScene::Draw()
 {
 	Scene::Draw();
+
+#ifdef _DEBUG
+	DrawDebugDeleteSave();
+#endif
 }
+
+#ifdef _DEBUG
+void TitleScene::UpdateDebugDeleteSave(float _deltaTime)
+{
+	mfDebugDeleteMessageTime = (std::max)(0.0f, mfDebugDeleteMessageTime - _deltaTime);
+
+	// デバッグ用なので InputManager には登録せず、キーを直接見る
+	const bool isHeld = (CheckHitKey(KEY_INPUT_DELETE) != 0);
+	if (!isHeld)
+	{
+		mfDebugDeleteHoldTime = 0.0f;
+		mbDebugDeleteLocked = false;
+		return;
+	}
+
+	if (mbDebugDeleteLocked)
+		return;
+
+	mfDebugDeleteHoldTime += _deltaTime;
+	if (mfDebugDeleteHoldTime < DEBUG_DELETE_HOLD_TIME)
+		return;
+
+	SaveDataManager::GetInstance().DeleteAll();
+	mfDebugDeleteHoldTime = 0.0f;
+	mfDebugDeleteMessageTime = DEBUG_DELETE_MESSAGE_TIME;
+	mbDebugDeleteLocked = true;
+}
+
+void TitleScene::DrawDebugDeleteSave() const
+{
+	constexpr int X = 20;
+	constexpr int Y = 20;
+	const int color = GetColor(255, 80, 80);
+
+	if (mfDebugDeleteMessageTime > 0.0f)
+		DrawString(X, Y, "[DEBUG] セーブデータを削除しました", color);
+	else if (mfDebugDeleteHoldTime > 0.0f)
+		DrawFormatString(X, Y, color, "[DEBUG] Delete長押しでセーブデータ削除... %.1f / %.1f秒",
+			mfDebugDeleteHoldTime, DEBUG_DELETE_HOLD_TIME);
+}
+#endif
 
 void TitleScene::Finalize()
 {

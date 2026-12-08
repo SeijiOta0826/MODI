@@ -18,6 +18,9 @@ public:
 	// セーブデータ読込専用 : 記録をそのまま上書きする(SaveDataManager::Load から呼ぶ)
 	void Restore(int _stage, bool _isCleared, const StageFlags& _obtained);
 
+	// すべての記録を消す(デバッグ用のセーブデータ削除から呼ぶ)
+	void ResetAll();
+
 private:
 	ItemRecord() = default;
 	ItemRecord(const ItemRecord&) = delete;
