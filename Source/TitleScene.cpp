@@ -80,9 +80,11 @@ void TitleScene::CreateBackground()
 	mpBackGround->GetTransform().SetScale(VGet(coverScale, coverScale, 0.0f));
 
 	// -- 本の表紙・豆腐・ロゴ -- //
-	mpRecipeBook = CreateStaticImage(uiManager, KITCHEN_TOOL_DIR + "Tofubook.png",	VGet(40.0f, 10.0f, 0.0f),	1.88f, LAYER_BOOK);
-	mpTofu = CreateStaticImage(uiManager, KITCHEN_TOOL_DIR + "TitleTofu.png",		VGet(58.0f, 40.0f, 0.0f),	0.91f, LAYER_BOOK_COVER);
-	mpLogo = CreateStaticImage(uiManager, KITCHEN_TOOL_DIR + "Logo.png",			VGet(57.0f, -345.0f, 0.0f),	0.94f, LAYER_BOOK_COVER);
+	mpRecipeBook = CreateStaticImage(uiManager, KITCHEN_TOOL_DIR + "Tofubook.png", VGet(40.0f, 10.0f, 0.0f), 1.88f, LAYER_BOOK);
+	mpTofu = CreateStaticImage(uiManager, KITCHEN_TOOL_DIR + "TitleTofu.png", VGet(58.0f, 40.0f, 0.0f), 0.91f, LAYER_BOOK_COVER);
+	mpLogo = CreateStaticImage(uiManager, KITCHEN_TOOL_DIR + "Logo.png", VGet(57.0f, -345.0f, 0.0f), 0.94f, LAYER_BOOK_COVER);
+	mpLogo->GetFloatingMotion().SetParameter(120, 10.0f);	// 1周期120フレーム(約2秒)、上下に10px揺らす
+	mpLogo->GetFloatingMotion().SetActive(true);			// ふわふわ演出を有効化			VGet(57.0f, -345.0f, 0.0f),	0.94f, LAYER_BOOK_COVER);
 
 	// -- 「豆腐レシピ本」(画像ではなくUITextで描画) -- //
 	mpRecipeText = uiManager->CreateUI<UI>();
