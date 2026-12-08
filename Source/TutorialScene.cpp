@@ -22,6 +22,7 @@
 #include "Transform.h"
 
 #include "GameProgress.h" // SetTutorialCleared()
+#include "SaveDataManager.h"
 
 #include <DxLib.h>
 #include <string>
@@ -117,6 +118,7 @@ void TutorialScene::Update(float _deltaTime)
             (mnTutorialStep == 99 && mTypewriter.IsFinished() && InputManager::GetInstance().GetButtonDown(Button::Confirm)))
         {
             GameProgress::SetTutorialCleared(true);   // チュートリアルのクリアを記録
+            SaveDataManager::GetInstance().Save();
             Master::mpSceneManager->RequestScene(SCENE_TYPE::STAGE_SELECT_SCENE);
         }
         return;
@@ -131,6 +133,7 @@ void TutorialScene::Update(float _deltaTime)
         SoundManager::GetInstance()->StopBGM();
 
         GameProgress::SetTutorialCleared(true);   // チュートリアルのクリアを記録
+        SaveDataManager::GetInstance().Save();
         Master::mpSceneManager->RequestScene(SCENE_TYPE::STAGE_SELECT_SCENE);
         return;
     }

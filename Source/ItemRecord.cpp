@@ -5,13 +5,17 @@ ItemRecord& ItemRecord::GetInstance() {
 	return instance;
 }
 
-void ItemRecord::Commit(int _stage, const StageFlags& _picked) {
+bool ItemRecord::Commit(int _stage, const StageFlags& _picked) {
 	if (!IsValidStage(_stage))
-		return;
+		return false;
 
 	auto& record = mRecords[_stage - 1];
 	for (int i = 0; i < GameConfig::MAX_ITEMS_PER_STAGE; ++i)
 		record[i] = record[i] || _picked[i];	// 前に取ったものは消さない
+
+	const bool isFirstClear = !mCleared[_stage - 1];
+	mCleared[_stage - 1] = true;
+	return isFirstClear;
 }
 
 bool ItemRecord::IsObtained(int _stage, int _slot) const {
@@ -26,6 +30,27 @@ bool ItemRecord::IsAllObtained(int _stage) const {
 			return false;
 	}
 	return true;
+}
+
+bool ItemRecord::IsCleared(int _stage) const {
+	if (!IsValidStage(_stage))
+		return false;
+	return mCleared[_stage - 1];
+}
+
+bool ItemRecord::IsAllDishesUnlocked() const {
+	for (int stage = 1; stage <= GameConfig::STAGE_COUNT; ++stage) {
+		if (!IsAllObtained(stage))
+			return false;
+	}
+	return true;
+}
+
+void ItemRecord::Restore(int _stage, bool _isCleared, const StageFlags& _obtained) {
+	if (!IsValidStage(_stage))
+		return;
+	mCleared[_stage - 1] = _isCleared;
+	mRecords[_stage - 1] = _obtained;
 }
 
 bool ItemRecord::IsValidStage(int _stage) {

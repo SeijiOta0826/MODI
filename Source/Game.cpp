@@ -3,6 +3,7 @@
 #include "InputManager.h"
 #include "Master.h"
 #include "EffekseerManager.h"
+#include "SaveDataManager.h"
 
 
 #include <algorithm>
@@ -24,6 +25,9 @@ Game::Game()
     InputManager::GetInstance().InitializeButton();
     InputManager::GetInstance().InitializeAxis();
     m_cursor.Initialize();
+
+    // セーブデータの読み込み(最初のシーンを作る前に、ItemRecord / GameProgress へ反映しておく)
+    SaveDataManager::GetInstance().Load();
 
     m_sceneManager.Initialize();
 
@@ -83,6 +87,9 @@ Game::Game()
 Game::~Game()
 {
     if (m_initSuccess) {
+        // 終了時の保険の保存(クリア時にも保存しているので、通常は内容が変わらない)
+        SaveDataManager::GetInstance().Save();
+
         m_cursor.Finalize();
         m_sceneManager.Finalize();
         m_fontManager.Clear();

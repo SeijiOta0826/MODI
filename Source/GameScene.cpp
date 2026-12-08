@@ -12,6 +12,7 @@
 #include "SoundManager.h"
 #include "ItemRecord.h"
 #include "GameProgress.h"
+#include "SaveDataManager.h"
 
 // -- Config -- //
 #include "GameConfig.h"
@@ -143,7 +144,9 @@ void GameScene::UpdatePlaying(float deltaTime)
 
 void GameScene::EnterClear()
 {
-	ItemRecord::GetInstance().Commit(Master::mpSceneManager->GetStageNumber(), mPickedItems);
+	// 取得記録を確定し、すぐにファイルへ保存する(ここが保存のメインタイミング)
+	mbIsFirstClear = ItemRecord::GetInstance().Commit(Master::mpSceneManager->GetStageNumber(), mPickedItems);
+	SaveDataManager::GetInstance().Save();
 
 	// クリア演出に入ったらPlayer用エフェクトをすべて消す
 	m_dangerEffect.Clear();
@@ -166,6 +169,10 @@ void GameScene::EnterClear()
 
 void GameScene::UpdateCleared(float deltaTime)
 {
+	// 初クリアのスクリーンショットを撮り終えてから、クリアUIを出す
+	if (mbClearUIPending && !mbScreenshotRequested)
+		ShowClearUI();
+
 	// ゴールボイスが終わったらBGMを流す
 	if (!SoundManager::GetInstance()->IsPlayingSE(SoundManager::SOUND_SE::SE_GOALVOICE))
 		SoundManager::GetInstance()->PlayBGM(SoundManager::SOUND_BGM::BGM_Title, false);
@@ -183,6 +190,14 @@ void GameScene::Draw()
 	}
 
 	Scene::Draw();	// フレーム(GameFrameUI)もUIとしてここで描かれる
+
+	// 初クリアのスクリーンショット
+	// memo : ステージとフレームだけが描かれた状態で撮る(エフェクト・クリアUI・カーソル・フェードは写らない)
+	if (mbScreenshotRequested)
+	{
+		SaveDataManager::GetInstance().SaveScreenshot(Master::mpSceneManager->GetStageNumber());
+		mbScreenshotRequested = false;
+	}
 
 	// Effekseer版Dangerエフェクトを描画
 	m_dangerEffect.Draw();
@@ -517,16 +532,31 @@ void GameScene::UpdateClearing(float deltaTime)
 		if (mpRespawnUI != nullptr)
 			mpRespawnUI->SetEnabled(false);
 
-		// クリアUIを表示する
-		if (mpClearUI != nullptr)
-			mpClearUI->Show(mPickedItems);
-
 		// クリア後の状態へ切り替える
 		mState = PlayState::Cleared;
+
+		if (mbIsFirstClear)
+		{
+			// 初クリア : この後の Draw でスクリーンショットを撮り、クリアUIは次の Update で出す
+			mbScreenshotRequested = true;
+			mbClearUIPending = true;
+		}
+		else
+		{
+			ShowClearUI();
+		}
 	}
 
 	// UI・エフェクト・カメラシェイクなどを更新する
 	Scene::Update(deltaTime);
+}
+
+void GameScene::ShowClearUI()
+{
+	if (mpClearUI != nullptr)
+		mpClearUI->Show(mPickedItems);
+
+	mbClearUIPending = false;
 }
 
 void GameScene::Finalize()

@@ -51,6 +51,7 @@ private:
     void UpdateHappyEffect();  //PlayerがGoalに近づいたときのUI表示
     void UpdateMissPenalty();       // 難易度Normal : ミスしたらアイテムをリセットする
     void ResetPickedItems();        // 今回のプレイで取ったアイテムを、取る前の状態に戻す
+    void ShowClearUI();             // クリアUIを表示する(初クリア時はスクリーンショットの後に呼ぶ)
 
 private:
     PlayState mState = PlayState::Playing;
@@ -63,6 +64,9 @@ private:
     ClearUI* mpClearUI = nullptr;
     ItemHUD* mpItemHUD = nullptr;
     ItemRecord::StageFlags mPickedItems{};		// 今回のプレイの仮取得
+    bool mbIsFirstClear = false;            // 今回のクリアが初クリアか
+    bool mbScreenshotRequested = false;     // 次の Draw でスクリーンショットを撮る
+    bool mbClearUIPending = false;          // スクリーンショットを撮り終えたらクリアUIを出す
 
     PlayerShapeUI* mpShapeUI = nullptr;
     StageBackGround* mpBackgroundUI = nullptr;

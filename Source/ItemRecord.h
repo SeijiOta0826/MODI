@@ -9,9 +9,14 @@ public:
 
 	static ItemRecord& GetInstance();
 
-	void Commit(int _stage, const StageFlags& _picked);	// クリア時に呼ぶ
+	bool Commit(int _stage, const StageFlags& _picked);	// クリア時に呼ぶ。初クリアなら true を返す
 	bool IsObtained(int _stage, int _slot) const;
 	bool IsAllObtained(int _stage) const;				// 3つ全部取得済みか
+	bool IsCleared(int _stage) const;					// 1度でもゴールしたか
+	bool IsAllDishesUnlocked() const;					// 全ステージの料理が完成したか(ThanksStage の突入条件)
+
+	// セーブデータ読込専用 : 記録をそのまま上書きする(SaveDataManager::Load から呼ぶ)
+	void Restore(int _stage, bool _isCleared, const StageFlags& _obtained);
 
 private:
 	ItemRecord() = default;
@@ -22,4 +27,5 @@ private:
 	static bool IsValidSlot(int _slot);
 
 	std::array<StageFlags, GameConfig::STAGE_COUNT> mRecords{};
+	std::array<bool, GameConfig::STAGE_COUNT> mCleared{};		// クリア済みフラグ
 };

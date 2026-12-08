@@ -59,6 +59,7 @@
     <ClCompile Include="Source\ItemHUD.cpp" />
     <ClCompile Include="Source\ItemIconUI.cpp" />
     <ClCompile Include="Source\ItemRecord.cpp" />
+    <ClCompile Include="Source\SaveDataManager.cpp" />
     <ClCompile Include="Source\ItemTable.cpp" />
     <ClCompile Include="Source\Keyboard.cpp" />
     <ClCompile Include="Source\Main.cpp" />
@@ -148,6 +149,7 @@
     <ClInclude Include="Source\ItemHUD.h" />
     <ClInclude Include="Source\ItemIconUI.h" />
     <ClInclude Include="Source\ItemRecord.h" />
+    <ClInclude Include="Source\SaveDataManager.h" />
     <ClInclude Include="Source\ItemTable.h" />
     <ClInclude Include="Source\ConfigUI.h" />
     <ClInclude Include="Source\DifficultySelectUI.h" />
@@ -260,7 +262,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\DxLib_VC\プロジェクトに追加すべきファイル_VC用;C:\EffekseerForDXLib_1.80.7_324f\EffekseerForDXLib_1.80.7_324f\プロジェクトに追加すべきファイル_VC用;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\DxLib_VC\プロジェクトに追加すべきファイル_VC用;C:\EffekseerForDXLib_170e_324b\EffekseerForDXLib_170e_324b\プロジェクトに追加すべきファイル_VC用;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
